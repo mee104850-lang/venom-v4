@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VENOM — Live Quotex & Market Signal Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__supabaseBlocked = true;"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            voidBlack: '#000000',
+            cardBlack: '#070A0F',
+            elevBlack: '#0D131C',
+            lineDark: '#1A2433',
+            iceBlue: '#38BDF8',
+            iceSoft: '#7DD3FC',
+            bullGreen: '#22C55E',
+            bearRed: '#EF4444'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: #000000;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .black-stage {
+      background-color: #000000;
+      background-image: radial-gradient(circle at 50% -15%, rgba(56, 189, 248, 0.12), transparent 55%);
+    }
+  </style>
+</head>
+<body class="bg-voidBlack text-slate-100 min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-40 bg-voidBlack/95 backdrop-blur border-b border-lineDark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button onclick="switchTab('landing')" class="flex items-center gap-2.5 text-left shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-iceBlue/15 border border-iceBlue/40 flex items-center justify-center text-iceBlue">
+          <i class="fa-solid fa-bolt text-sm"></i>
+        </span>
+        <span class="font-extrabold tracking-wider text-white text-lg sm:text-xl">VENOM</span>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="tab-btn-landing" onclick="switchTab('landing')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-iceBlue text-black transition">
+          Overview
+        </button>
+        <button id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-cardBlack border border-lineDark transition flex items-center gap-1.5">
+          <span>Live Chart & Signals</span>
+          <span id="nav-sub-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        </button>
+        <span id="admin-nav-slot"></span>
+      </nav>
+
+      <div id="header-auth-controls" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+  </header>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 black-stage">
+
+    <!-- OVERVIEW & PRICING -->
+    <section id="view-landing" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-iceBlue/10 border border-iceBlue/30 text-iceBlue text-xs font-mono-num mb-4">
+          <span>VENOM TERMINAL • LIVE MARKET FEED + SIGNALS</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+          VENOM Live Market & <span class="text-iceBlue">Quotex Signal System</span>
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-400">
+          Pure black terminal with live TradingView market feed, Quotex OTC & Real signals, PNG money management sheet, and Admin offer controls.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="scrollToPricing()" class="px-6 py-3 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-sm transition">
+            Plans & 30% Partner Offer
+          </button>
+          <button onclick="switchTab('dashboard')" class="px-6 py-3 rounded-xl bg-cardBlack hover:bg-elevBlack text-white border border-lineDark font-semibold text-sm transition">
+            Open Live Chart
+          </button>
+        </div>
+
+        <!-- Pairs Count & Refund Guarantee Strip -->
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div class="p-3.5 rounded-xl bg-cardBlack border border-lineDark flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-iceBlue/15 border border-iceBlue/30 flex items-center justify-center text-iceBlue font-bold mono-num shrink-0" id="home-total-pairs-badge">35</span>
+            <div>
+              <div class="text-xs font-bold text-white" id="home-pairs-summary-title">35 Quotex Pairs Supported (20 Live + 15 OTC)</div>
+              <div class="text-[11px] text-slate-400">EUR/USD, GBP/USD, USD/JPY, USD/PKR (OTC), USD/BRL (OTC) & more</div>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-cardBlack border border-bullGreen/40 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-bullGreen/15 border border-bullGreen/30 flex items-center justify-center text-bullGreen shrink-0">
+              <i class="fa-solid fa-shield-halved text-sm"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-bullGreen">Refund Guarantee</div>
+              <div class="text-[11px] text-slate-300">If this bot does not cover your money, your money will be refundable.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRICING -->
+      <div id="pricing-section" class="mt-16">
+        <div class="text-center mb-8">
+          <span class="text-xs font-mono-num text-iceBlue uppercase">VENOM ACCESS</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Membership Plans</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Weekly -->
+          <div class="p-6 rounded-2xl bg-cardBlack border border-lineDark flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>WEEKLY</span>
+                <span class="mono-num">7 DAYS</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mt-2">VENOM Weekly</h3>
+              <div id="price-display-weekly" class="text-4xl font-extrabold mono-num text-white mt-4">$19</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-300 border-t border-lineDark pt-4">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>All Live & OTC Quotex pairs</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>M1 / M2 / M5 signal alerts</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>PNG Risk Management sheet export</span></li>
+              </ul>
+            </div>
+            <button id="btn-select-weekly" onclick="openCheckout('VENOM Weekly', appState.planPrices.weekly, '7 Days', false)" class="mt-6 w-full py-3 rounded-xl bg-elevBlack hover:bg-iceBlue text-white hover:text-black border border-lineDark font-bold text-sm transition">
+              Select Weekly ($19)
+            </button>
+          </div>
+
+          <!-- Monthly -->
+          <div class="p-6 rounded-2xl bg-cardBlack border-2 border-iceBlue/70 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-iceBlue font-semibold">POPULAR</span>
+                <span class="mono-num text-iceBlue">30 DAYS</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mt-2">VENOM Monthly</h3>
+              <div id="price-display-monthly" class="text-4xl font-extrabold mono-num text-white mt-4">$49</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-300 border-t border-lineDark pt-4">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>Full 30-day access to Live & OTC pairs</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>Priority OTC & Live market timing</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>Custom step-multiplier PNG risk sheets</span></li>
+              </ul>
+            </div>
+            <button id="btn-select-monthly" onclick="openCheckout('VENOM Monthly', appState.planPrices.monthly, '30 Days', false)" class="mt-6 w-full py-3 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-sm transition">
+              Select Monthly ($49)
+            </button>
+          </div>
+
+          <!-- Lifetime -->
+          <div class="p-6 rounded-2xl bg-cardBlack border border-lineDark flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>LIFETIME</span>
+                <span class="mono-num">ONE-TIME</span>
+              </div>
+              <h3 class="text-xl font-bold text-white mt-2">VENOM Lifetime</h3>
+              <div id="price-display-lifetime" class="text-4xl font-extrabold mono-num text-white mt-4">$129</div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-300 border-t border-lineDark pt-4">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>One-time payment, lifetime VENOM updates</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>All Live & OTC pairs unlocked</span></li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-iceBlue"></i><span>Direct Telegram support access</span></li>
+              </ul>
+            </div>
+            <button id="btn-select-lifetime" onclick="openCheckout('VENOM Lifetime', appState.planPrices.lifetime, 'Lifetime', false)" class="mt-6 w-full py-3 rounded-xl bg-elevBlack hover:bg-iceBlue text-white hover:text-black border border-lineDark font-bold text-sm transition">
+              Select Lifetime ($129)
+            </button>
+          </div>
+        </div>
+
+        <!-- 30% OFF QUOTEX PARTNER LIFETIME OFFER -->
+        <div class="mt-6 p-6 sm:p-8 rounded-2xl bg-cardBlack border border-iceBlue/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="partner-offer-banner-label" class="text-[11px] font-mono-num font-bold px-2.5 py-1 rounded bg-iceBlue text-black">
+                NEXT 500 MEMBERS ONLY
+              </span>
+              <span id="partner-discount-badge" class="text-xs font-mono-num font-bold px-2.5 py-1 rounded bg-bullGreen/15 text-bullGreen border border-bullGreen/30">
+                30% OFF
+              </span>
+              <span id="partner-slots-label" class="text-xs font-mono-num px-2.5 py-1 rounded bg-voidBlack text-iceSoft border border-lineDark">
+                500 / 500 Slots Left
+              </span>
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">
+              Quotex Partner Lifetime (<span id="partner-offer-highlight" class="text-iceBlue">30% off</span>)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Sign up via our Quotex partner link, enter your Trader ID & deposit confirmation in checkout, and claim Lifetime access at the discounted partner rate.
+            </p>
+            <div class="pt-1 flex flex-wrap items-center gap-3 text-xs">
+              <a href="https://broker-qx.pro/sign-up/fast/?lid=2212163" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-iceBlue/15 hover:bg-iceBlue/25 text-iceBlue border border-iceBlue/40 font-semibold">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Open Quotex Partner Link</span>
+              </a>
+              <span class="mono-num text-slate-400">LID: 2212163</span>
+            </div>
+          </div>
+
+          <div class="lg:text-right shrink-0">
+            <div id="price-display-partner-strike" class="text-xs text-slate-400 line-through mono-num">$129</div>
+            <div id="price-display-partner" class="text-4xl font-extrabold mono-num text-iceBlue">$90</div>
+            <button id="btn-select-partner" onclick="openCheckout('Quotex Partner Lifetime', getPartnerLifetimePrice(), 'Lifetime (Partner)', true)" class="mt-3 w-full lg:w-auto px-6 py-3 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-sm transition">
+              Claim 30% OFF ($90)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE TRADINGVIEW CHART + SIGNALS + RISK PNG -->
+    <section id="view-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Status Bar -->
+      <div class="p-4 rounded-2xl bg-cardBlack border border-lineDark mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="sub-status-pill" class="px-3 py-1 rounded-full text-xs mono-num font-bold bg-elevBlack text-slate-300 border border-lineDark">
+            STATUS: LOCKED
+          </span>
+          <span class="text-xs text-slate-400">Plan: <strong id="sub-plan-name" class="text-white mono-num">NONE</strong></span>
+          <span class="text-xs text-slate-400">Days: <strong id="sub-days-left" class="text-iceBlue mono-num">0</strong></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs mono-num text-slate-400">
+          <span>User: <strong id="dashboard-user-email" class="text-slate-200">Guest</strong></span>
+          <span>Session: <strong id="dashboard-device-id" class="text-iceBlue">SES-INIT</strong></span>
+          <span>UTC: <strong id="live-utc-clock" class="text-white">00:00:00</strong></span>
+        </div>
+      </div>
+
+      <!-- Gate Banner -->
+      <div id="subscription-gate-banner" class="mb-6 p-5 rounded-2xl bg-iceBlue/10 border border-iceBlue/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-white text-sm sm:text-base">Bot Access Locked — Plan & Admin Approval Required</h3>
+          <p id="gate-description-text" class="text-xs sm:text-sm text-slate-300 mt-1">
+            First select your plan, then the admin will accept your request, and after that your bot will become active.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchTab('landing')" class="px-4 py-2 rounded-xl bg-iceBlue text-black font-bold text-xs sm:text-sm">Select Plan</button>
+          <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl bg-cardBlack text-white border border-lineDark font-semibold text-xs sm:text-sm">Sign In</button>
+        </div>
+      </div>
+
+      <div id="bot-terminal-content" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 8 Cols: TradingView Live Market Widget + Signal Generator -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="p-4 sm:p-5 rounded-2xl bg-cardBlack border border-lineDark">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-sm font-bold text-white">TradingView Live Market</span>
+                <span id="tv-active-pair-badge" class="text-xs mono-num px-2.5 py-1 rounded-lg bg-voidBlack border border-lineDark text-iceBlue">
+                  EUR/USD (Live)
+                </span>
+              </div>
+              <span id="tv-feed-status-badge" class="text-xs mono-num text-bullGreen">● LIVE MARKET CHART</span>
+            </div>
+
+            <!-- TradingView Embed Target -->
+            <div id="tradingview-widget-container" class="w-full h-[380px] sm:h-[430px] rounded-xl overflow-hidden bg-voidBlack border border-lineDark"></div>
+
+            <!-- Dedicated OTC Synthetic Candle Chart (Shown when an OTC pair is selected) -->
+            <div id="otc-custom-chart-box" class="hidden w-full h-[380px] sm:h-[430px] rounded-xl overflow-hidden bg-voidBlack border border-iceBlue/30 p-3 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono-num pb-2 border-b border-lineDark/80">
+                <div class="flex items-center gap-2">
+                  <span id="otc-chart-pair-title" class="font-bold text-white">USD/PKR (OTC)</span>
+                  <span class="px-2 py-0.5 rounded bg-iceBlue/15 text-iceBlue text-[11px]">DEDICATED OTC FEED</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-slate-400">Spot: <strong id="otc-live-spot" class="text-white">--</strong></span>
+                  <span id="otc-live-delta" class="text-bullGreen font-bold">+0.00%</span>
+                </div>
+              </div>
+              <canvas id="otc-candles-canvas" class="w-full flex-1 block"></canvas>
+            </div>
+          </div>
+
+          <!-- Signal Generator -->
+          <div class="p-5 rounded-2xl bg-cardBlack border border-lineDark">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-white text-base">VENOM Signal Generator</h3>
+                  <span id="signal-pairs-count-pill" class="text-[11px] mono-num px-2 py-0.5 rounded bg-iceBlue/15 text-iceBlue border border-iceBlue/30">35 PAIRS</span>
+                </div>
+                <p class="text-xs text-slate-400">Single pair selector for Live & OTC — selecting a Live pair updates TradingView above; OTC pairs render their own dedicated OTC chart</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="signal-pair-select" onchange="handleUnifiedPairChange()" class="px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-xs sm:text-sm mono-num text-white max-w-[220px]">
+                  <optgroup label="Quotex Live Market Pairs (20)">
+                    <option value="EUR/USD" data-tv="FX:EURUSD" selected>EUR/USD (Live)</option>
+                    <option value="GBP/USD" data-tv="FX:GBPUSD">GBP/USD (Live)</option>
+                    <option value="USD/JPY" data-tv="FX:USDJPY">USD/JPY (Live)</option>
+                    <option value="EUR/JPY" data-tv="FX:EURJPY">EUR/JPY (Live)</option>
+                    <option value="GBP/JPY" data-tv="FX:GBPJPY">GBP/JPY (Live)</option>
+                    <option value="AUD/USD" data-tv="FX:AUDUSD">AUD/USD (Live)</option>
+                    <option value="USD/CAD" data-tv="FX:USDCAD">USD/CAD (Live)</option>
+                    <option value="USD/CHF" data-tv="FX:USDCHF">USD/CHF (Live)</option>
+                    <option value="NZD/USD" data-tv="FX:NZDUSD">NZD/USD (Live)</option>
+                    <option value="EUR/GBP" data-tv="FX:EURGBP">EUR/GBP (Live)</option>
+                    <option value="EUR/AUD" data-tv="FX:EURAUD">EUR/AUD (Live)</option>
+                    <option value="EUR/CAD" data-tv="FX:EURCAD">EUR/CAD (Live)</option>
+                    <option value="EUR/CHF" data-tv="FX:EURCHF">EUR/CHF (Live)</option>
+                    <option value="GBP/AUD" data-tv="FX:GBPAUD">GBP/AUD (Live)</option>
+                    <option value="GBP/CAD" data-tv="FX:GBPCAD">GBP/CAD (Live)</option>
+                    <option value="GBP/CHF" data-tv="FX:GBPCHF">GBP/CHF (Live)</option>
+                    <option value="AUD/JPY" data-tv="FX:AUDJPY">AUD/JPY (Live)</option>
+                    <option value="AUD/CAD" data-tv="FX:AUDCAD">AUD/CAD (Live)</option>
+                    <option value="CAD/JPY" data-tv="FX:CADJPY">CAD/JPY (Live)</option>
+                    <option value="CHF/JPY" data-tv="FX:CHFJPY">CHF/JPY (Live)</option>
+                  </optgroup>
+                  <optgroup label="Quotex OTC Pairs (15)">
+                    <option value="USD/PKR (OTC)">USD/PKR (OTC)</option>
+                    <option value="USD/INR (OTC)">USD/INR (OTC)</option>
+                    <option value="USD/BDT (OTC)">USD/BDT (OTC)</option>
+                    <option value="USD/TRY (OTC)">USD/TRY (OTC)</option>
+                    <option value="USD/MXN (OTC)">USD/MXN (OTC)</option>
+                    <option value="USD/BRL (OTC)">USD/BRL (OTC)</option>
+                    <option value="USD/ARS (OTC)">USD/ARS (OTC)</option>
+                    <option value="USD/DZD (OTC)">USD/DZD (OTC)</option>
+                    <option value="USD/COP (OTC)">USD/COP (OTC)</option>
+                    <option value="USD/ZAR (OTC)">USD/ZAR (OTC)</option>
+                    <option value="USD/NGN (OTC)">USD/NGN (OTC)</option>
+                    <option value="USD/IDR (OTC)">USD/IDR (OTC)</option>
+                    <option value="USD/EGP (OTC)">USD/EGP (OTC)</option>
+                    <option value="EUR/SGD (OTC)">EUR/SGD (OTC)</option>
+                    <option value="EUR/TRY (OTC)">EUR/TRY (OTC)</option>
+                  </optgroup>
+                </select>
+                <select id="signal-expiry-select" class="px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-xs sm:text-sm mono-num text-white">
+                  <option value="M1 (60s)">M1 (60s)</option>
+                  <option value="M2 (120s)">M2 (120s)</option>
+                  <option value="M5 (300s)">M5 (300s)</option>
+                </select>
+                <button onclick="generateVenomSignal()" class="px-4 py-2 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm transition">
+                  Generate Signal
+                </button>
+              </div>
+            </div>
+
+            <div id="latest-signal-box" class="mt-4 p-4 rounded-xl bg-voidBlack border border-lineDark flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span id="signal-direction-badge" class="px-3 py-1 rounded-lg mono-num font-extrabold text-sm bg-elevBlack text-slate-300 border border-lineDark">
+                  STANDBY
+                </span>
+                <div>
+                  <div id="signal-pair-title" class="font-bold text-white text-sm">Ready for signal</div>
+                  <div id="signal-meta-line" class="text-xs mono-num text-slate-400">Expiry: -- • Confidence: --</div>
+                </div>
+              </div>
+              <div id="signal-timestamp-badge" class="text-xs mono-num text-slate-400">--:--:--</div>
+            </div>
+
+            <div class="mt-4 overflow-x-auto rounded-xl border border-lineDark">
+              <table class="w-full text-left text-xs mono-num">
+                <thead class="bg-voidBlack text-slate-400 border-b border-lineDark">
+                  <tr>
+                    <th class="py-2.5 px-3">Time</th>
+                    <th class="py-2.5 px-3">Pair</th>
+                    <th class="py-2.5 px-3">Signal</th>
+                    <th class="py-2.5 px-3">Expiry</th>
+                    <th class="py-2.5 px-3">Confidence</th>
+                  </tr>
+                </thead>
+                <tbody id="user-signal-history-tbody" class="divide-y divide-lineDark/70 bg-cardBlack"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: PNG Money Management Sheet -->
+        <div class="lg:col-span-4">
+          <div class="p-5 rounded-2xl bg-cardBlack border border-lineDark space-y-3 text-xs sm:text-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-white text-base">Risk & PNG Sheet</h3>
+              <span class="text-xs mono-num text-iceBlue">PNG</span>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Balance ($)</label>
+              <input id="risk-balance-input" type="number" min="10" step="10" value="500" oninput="recalculateRiskSheet()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Risk (%)</label>
+                <input id="risk-percent-input" type="number" min="0.5" max="25" step="0.5" value="2" oninput="recalculateRiskSheet()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Steps</label>
+                <select id="risk-steps-select" onchange="recalculateRiskSheet()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num">
+                  <option value="2">2 Steps</option>
+                  <option value="3" selected>3 Steps</option>
+                  <option value="4">4 Steps</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Multiplier</label>
+              <input id="risk-mult-input" type="number" min="1.2" max="3" step="0.1" value="2.1" oninput="recalculateRiskSheet()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+            </div>
+
+            <div id="risk-steps-output" class="p-3.5 rounded-xl bg-voidBlack border border-lineDark space-y-2 text-xs mono-num"></div>
+
+            <button onclick="exportRiskSheetPng()" class="w-full py-3 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm transition">
+              <i class="fa-solid fa-download mr-1.5"></i>Download PNG Sheet
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL CONTAINER (Injected dynamically ONLY when shabiz9090@gmail.com signs in) -->
+    <div id="admin-view-slot"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-lineDark bg-voidBlack py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div><span class="font-bold text-white">VENOM</span> • If this bot does not cover your money, your money will be refundable.</div>
+      <div class="flex items-center gap-4 mono-num">
+        <span>Telegram: <a id="footer-telegram-link" href="https://t.me/venomscales" target="_blank" rel="noopener noreferrer" class="text-iceBlue hover:underline">@venomscales</a></span>
+        <span>Binance Pay: <span class="text-slate-200">553621214</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-cardBlack border border-lineDark p-6 my-8">
+      <div class="flex items-start justify-between border-b border-lineDark pb-3.5">
+        <div>
+          <h3 id="modal-plan-title" class="text-xl font-extrabold text-white">VENOM Monthly ($49)</h3>
+          <p id="modal-plan-subtitle" class="text-xs text-slate-400 mt-0.5">Duration: 30 Days</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-lg bg-elevBlack text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="checkout-partner-box" class="hidden mt-4 p-3.5 rounded-xl bg-iceBlue/10 border border-iceBlue/30 space-y-2 text-xs">
+        <div class="flex items-center justify-between font-bold text-iceBlue">
+          <span>Quotex Referral Verification</span>
+          <a href="https://broker-qx.pro/sign-up/fast/?lid=2212163" target="_blank" rel="noopener noreferrer" class="underline">Open Quotex</a>
+        </div>
+        <input id="checkout-trader-id" type="text" placeholder="Quotex Trader ID (e.g. 84920145)" class="w-full px-3 py-2 rounded-lg bg-voidBlack border border-lineDark text-white mono-num" />
+        <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+          <input id="checkout-partner-confirm" type="checkbox" />
+          <span>I signed up via the partner link and deposited.</span>
+        </label>
+      </div>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-300">Payment Method</span>
+          <span id="pay-exact-amount" class="text-xs mono-num font-bold text-iceBlue">Amount: $49.00</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="method-btn-usdt" onclick="selectPaymentMethod('USDT TRC20')" class="py-2 px-3 rounded-xl bg-iceBlue/15 text-iceBlue border border-iceBlue font-semibold text-xs">
+            USDT TRC20
+          </button>
+          <button type="button" id="method-btn-binance" onclick="selectPaymentMethod('Binance Pay')" class="py-2 px-3 rounded-xl bg-voidBlack text-slate-300 border border-lineDark font-semibold text-xs">
+            Binance Pay
+          </button>
+        </div>
+        <div class="mt-3 p-3 rounded-xl bg-voidBlack border border-lineDark flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="pay-address-label" class="text-[11px] text-slate-400">USDT TRC20 Address</div>
+            <div id="pay-address-value" class="text-xs mono-num text-white truncate">THzwf1WAczvdcAEHptHFhmstgpd7JWVh3Y</div>
+          </div>
+          <button type="button" onclick="copyPaymentAddress()" class="px-3 py-1.5 rounded-lg bg-elevBlack hover:bg-iceBlue text-slate-200 hover:text-black text-xs font-semibold shrink-0">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="submitPaymentVerification(event)" class="mt-4 space-y-3 text-xs sm:text-sm">
+        <input id="checkout-email" type="email" required placeholder="Account Email" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white" />
+        <input id="checkout-telegram" type="text" required placeholder="Telegram (@handle)" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white" />
+        <input id="checkout-txid" type="text" required placeholder="TXID / Binance Pay Reference" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" onclick="closeCheckoutModal()" class="px-4 py-2 rounded-xl bg-elevBlack text-slate-300 text-xs sm:text-sm">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-voidBlack/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-cardBlack border border-lineDark p-6">
+      <div class="flex items-center justify-between border-b border-lineDark pb-3">
+        <h3 id="auth-modal-title" class="text-lg font-extrabold text-white">Sign In to VENOM</h3>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-elevBlack text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-4 p-1 rounded-xl bg-voidBlack border border-lineDark text-xs font-semibold">
+        <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-iceBlue text-black">Sign In</button>
+        <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-slate-300">Create Account</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="mt-4 space-y-3 text-xs sm:text-sm">
+        <input id="auth-email" type="email" required placeholder="Email" class="w-full px-3 py-2.5 rounded-xl bg-voidBlack border border-lineDark text-white" />
+        <input id="auth-password" type="password" required minlength="6" placeholder="Password" class="w-full px-3 py-2.5 rounded-xl bg-voidBlack border border-lineDark text-white" />
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-sm">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'venom_terminal_state_v1';
+    const ADMIN_EMAIL = 'shabiz9090@gmail.com';
+    const SUPABASE_URL = 'https://vvqddfbmvexeqsqttzgq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_pVvF53Y6m5s4XF4A93fn9w_SN9qsyTE';
+
+    const DEFAULT_STATE = {
+      activeTab: 'landing',
+      isSignedIn: false,
+      currentUserEmail: 'Guest',
+      currentDeviceId: 'SES-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+      subscriptionStatus: 'locked',
+      subscriptionPlan: 'NONE',
+      daysRemaining: 0,
+      planPrices: {
+        weekly: 19,
+        monthly: 49,
+        lifetime: 129
+      },
+      partnerOffer: {
+        price: 90,
+        customPriceEnabled: false,
+        discountLabel: '30% OFF',
+        bannerLabel: 'NEXT 500 MEMBERS ONLY',
+        slotsLeft: 500,
+        active: true
+      },
+      telegramUsername: '@venomscales',
+      selectedChartSymbol: 'FX:EURUSD',
+      selectedChartLabel: 'EUR/USD (Live)',
+      orders: [
+        {
+          id: 'ORD-901',
+          email: 'demo.trader@gmail.com',
+          telegram: '@demotrader',
+          plan: 'VENOM Monthly',
+          amount: 49,
+          days: 30,
+          method: 'USDT TRC20',
+          txid: '8a91f0c44e921b098d12a7e5c3102f9b',
+          isPartner: false,
+          traderId: '',
+          status: 'pending'
+        }
+      ],
+      signalHistory: []
+    };
+
+    let appState = loadState();
+    let supabaseClient = null;
+    let currentAuthMode = 'login';
+    let checkoutDraft = {
+      plan: 'VENOM Monthly',
+      amount: 49,
+      daysLabel: '30 Days',
+      daysNum: 30,
+      isPartner: false,
+      method: 'USDT TRC20'
+    };
+
+    // OTC Synthetic Chart State
+    let otcCandlesMap = {};
+    let otcTickTimer = null;
+
+    const OTC_BASE_PRICES = {
+      'USD/PKR (OTC)': 278.45,
+      'USD/INR (OTC)': 84.12,
+      'USD/BDT (OTC)': 119.50,
+      'USD/TRY (OTC)': 34.85,
+      'USD/MXN (OTC)': 20.18,
+      'USD/BRL (OTC)': 5.76,
+      'USD/ARS (OTC)': 998.40,
+      'USD/DZD (OTC)': 133.65,
+      'USD/COP (OTC)': 4395.00,
+      'USD/ZAR (OTC)': 18.04,
+      'USD/NGN (OTC)': 1665.00,
+      'USD/IDR (OTC)': 15840.00,
+      'USD/EGP (OTC)': 49.25,
+      'EUR/SGD (OTC)': 1.4185,
+      'EUR/TRY (OTC)': 36.92
+    };
+
+    function initSupabase() {
+      try {
+        if (!window.__supabaseBlocked && window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (e) {
+        supabaseClient = null;
+      }
+    }
+
+    async function safeSupa(fn) {
+      if (!supabaseClient) return null;
+      try {
+        return await fn();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          planPrices: { ...DEFAULT_STATE.planPrices, ...(parsed.planPrices || {}) },
+          partnerOffer: { ...DEFAULT_STATE.partnerOffer, ...(parsed.partnerOffer || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function isAdminUser() {
+      return Boolean(
+        appState.isSignedIn &&
+        typeof appState.currentUserEmail === 'string' &&
+        appState.currentUserEmail.trim().toLowerCase() === ADMIN_EMAIL
+      );
+    }
+
+    function getPartnerLifetimePrice() {
+      if (appState.partnerOffer.customPriceEnabled) {
+        return Math.max(1, Number(appState.partnerOffer.price) || 90);
+      }
+      return Math.max(1, Math.round(appState.planPrices.lifetime * 0.7));
+    }
+
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const borderMap = {
+        success: 'border-bullGreen/60',
+        warning: 'border-amber-400/60',
+        error: 'border-bearRed/60',
+        info: 'border-iceBlue/60'
+      };
+      const iconMap = {
+        success: 'fa-circle-check text-bullGreen',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-bearRed',
+        info: 'fa-bolt text-iceBlue'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-3.5 rounded-xl bg-cardBlack border ${borderMap[type] || borderMap.info} shadow-xl flex items-start gap-2.5 text-xs`;
+      el.innerHTML = `
+        <i class="fa-solid ${iconMap[type] || iconMap.info} mt-0.5 text-sm"></i>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-white">${escapeHtml(title)}</div>
+          <div class="text-slate-300 mt-0.5">${escapeHtml(message)}</div>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVIGATION & TABS
+    // -------------------------------------------------------------------------
+    function renderAdminAccessShell() {
+      const navSlot = document.getElementById('admin-nav-slot');
+      const viewSlot = document.getElementById('admin-view-slot');
+      if (!navSlot || !viewSlot) return;
+
+      if (!isAdminUser()) {
+        navSlot.innerHTML = '';
+        viewSlot.innerHTML = '';
+        return;
+      }
+
+      if (!document.getElementById('tab-btn-admin')) {
+        const pendingCount = appState.orders.filter((o) => o.status === 'pending').length;
+        navSlot.innerHTML = `
+          <button id="tab-btn-admin" onclick="switchTab('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-cardBlack border border-lineDark transition flex items-center gap-1.5">
+            <span>Admin</span>
+            <span id="nav-pending-badge" class="mono-num text-[11px] px-1.5 rounded-full bg-iceBlue/15 text-iceBlue">${pendingCount}</span>
+          </button>
+        `;
+      }
+
+      if (!document.getElementById('view-admin')) {
+        viewSlot.innerHTML = `
+          <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <span class="text-xs mono-num text-iceBlue uppercase">VENOM ADMIN</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Approvals & Offer Pricing</h2>
+              </div>
+              <button onclick="resetDemoState()" class="px-3.5 py-2 rounded-xl bg-cardBlack hover:bg-elevBlack border border-lineDark text-xs font-semibold text-slate-300 self-start sm:self-auto">
+                Reset Demo Data
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-cardBlack border border-lineDark">
+                <div class="text-xs text-slate-400">Pending Orders</div>
+                <div id="admin-kpi-pending" class="text-2xl font-extrabold mono-num text-iceBlue mt-1">1</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-cardBlack border border-lineDark">
+                <div class="text-xs text-slate-400">Approved Revenue</div>
+                <div id="admin-kpi-revenue" class="text-2xl font-extrabold mono-num text-bullGreen mt-1">$0</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-cardBlack border border-lineDark">
+                <div class="text-xs text-slate-400">Active Subs</div>
+                <div id="admin-kpi-subs" class="text-2xl font-extrabold mono-num text-white mt-1">0</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-cardBlack border border-lineDark">
+                <div class="text-xs text-slate-400">Partner Slots Left</div>
+                <div id="admin-kpi-slots" class="text-2xl font-extrabold mono-num text-iceSoft mt-1">500 / 500</div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-cardBlack border border-lineDark">
+              <h3 class="font-bold text-white text-base mb-4">Orders Queue</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-voidBlack text-slate-400 text-xs uppercase border-b border-lineDark">
+                    <tr>
+                      <th class="py-3 px-3">Order</th>
+                      <th class="py-3 px-3">Buyer</th>
+                      <th class="py-3 px-3">Plan</th>
+                      <th class="py-3 px-3">Proof</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-approvals-tbody" class="divide-y divide-lineDark/70 mono-num"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form onsubmit="saveAdminPlanPrices(event)" class="p-5 rounded-2xl bg-cardBlack border border-lineDark space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-white text-base">Standard Plan Prices ($)</h3>
+                  <span id="admin-partner-calc-badge" class="text-xs mono-num px-2.5 py-1 rounded bg-iceBlue/15 text-iceBlue">
+                    Partner (30% OFF) = $90
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-xs sm:text-sm">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Weekly</label>
+                    <input id="admin-price-weekly" type="number" min="1" value="19" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Monthly</label>
+                    <input id="admin-price-monthly" type="number" min="1" value="49" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Lifetime</label>
+                    <input id="admin-price-lifetime" type="number" min="1" value="129" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-elevBlack hover:bg-iceBlue text-white hover:text-black border border-lineDark font-bold text-xs sm:text-sm transition">
+                  Save Standard Prices
+                </button>
+              </form>
+
+              <form onsubmit="saveAdminPartnerOffer(event)" class="p-5 rounded-2xl bg-cardBlack border border-iceBlue/40 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-white text-base">30% Partner Offer Control</h3>
+                  <span id="admin-partner-status-pill" class="text-xs mono-num text-bullGreen bg-bullGreen/10 px-2.5 py-1 rounded">
+                    OFFER ACTIVE
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Partner Price ($)</label>
+                    <input id="admin-partner-price" type="number" min="1" value="90" oninput="onAdminPartnerPriceInput()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Discount Label</label>
+                    <input id="admin-partner-discount-label" type="text" value="30% OFF" oninput="onAdminPartnerDiscountLabelInput()" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Slots Left (Max 500)</label>
+                    <input id="admin-partner-slots" type="number" min="0" max="500" value="500" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Status</label>
+                    <select id="admin-partner-active" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white text-xs sm:text-sm">
+                      <option value="true" selected>Active</option>
+                      <option value="false">Paused</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Banner Label</label>
+                  <input id="admin-partner-banner" type="text" value="NEXT 500 MEMBERS ONLY" class="w-full px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num text-xs sm:text-sm" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm transition">
+                    Save Partner Offer
+                  </button>
+                  <button type="button" onclick="resetPartnerPriceTo30Percent()" class="py-2.5 px-4 rounded-xl bg-elevBlack text-slate-200 border border-lineDark font-semibold text-xs sm:text-sm">
+                    Reset 30% Off
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <form onsubmit="saveAdminTelegramUsername(event)" class="p-5 rounded-2xl bg-cardBlack border border-lineDark flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div class="flex-1">
+                <h3 class="font-bold text-white text-base">Telegram Support Username</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Update the Telegram handle for footer and support links (with or without @).</p>
+                <input id="admin-telegram-username" type="text" value="@venomscales" placeholder="@venomscales" class="mt-2.5 w-full sm:max-w-sm px-3 py-2 rounded-xl bg-voidBlack border border-lineDark text-white mono-num text-xs sm:text-sm" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm transition shrink-0">
+                Save Telegram Handle
+              </button>
+            </form>
+          </section>
+        `;
+      }
+    }
+
+    function switchTab(tab) {
+      renderAdminAccessShell();
+      if (tab === 'admin' && !isAdminUser()) {
+        tab = 'landing';
+      }
+      if (tab === 'dashboard' && !hasActiveBotAccess()) {
+        appState.activeTab = 'dashboard';
+        saveState();
+        updateSubscriptionUI();
+      } else {
+        appState.activeTab = tab;
+        saveState();
+      }
+
+      const views = {
+        landing: document.getElementById('view-landing'),
+        dashboard: document.getElementById('view-dashboard'),
+        admin: document.getElementById('view-admin')
+      };
+      const btns = {
+        landing: document.getElementById('tab-btn-landing'),
+        dashboard: document.getElementById('tab-btn-dashboard'),
+        admin: document.getElementById('tab-btn-admin')
+      };
+
+      Object.keys(views).forEach((k) => {
+        if (views[k]) views[k].classList.toggle('hidden', k !== appState.activeTab);
+      });
+
+      Object.keys(btns).forEach((k) => {
+        const b = btns[k];
+        if (!b) return;
+        if (k === appState.activeTab) {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-iceBlue text-black transition flex items-center gap-1.5';
+        } else {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-cardBlack border border-lineDark transition flex items-center gap-1.5';
+        }
+      });
+
+      if (appState.activeTab === 'dashboard' && hasActiveBotAccess()) {
+        handleUnifiedPairChange();
+      } else if (otcTickTimer) {
+        clearInterval(otcTickTimer);
+      }
+      if (appState.activeTab === 'admin' && isAdminUser()) {
+        renderAdminView();
+      }
+    }
+
+    function scrollToPricing() {
+      switchTab('landing');
+      const el = document.getElementById('pricing-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTH & HEADER
+    // -------------------------------------------------------------------------
+    function renderAuthHeader() {
+      const box = document.getElementById('header-auth-controls');
+      const emailEl = document.getElementById('dashboard-user-email');
+      const sesEl = document.getElementById('dashboard-device-id');
+
+      if (emailEl) emailEl.textContent = appState.isSignedIn ? appState.currentUserEmail : 'Guest';
+      if (sesEl) sesEl.textContent = appState.currentDeviceId;
+      renderAdminAccessShell();
+      if (!box) return;
+
+      if (appState.isSignedIn) {
+        box.innerHTML = `
+          <span class="hidden md:inline-block text-xs mono-num text-slate-300 max-w-[160px] truncate">${escapeHtml(appState.currentUserEmail)}</span>
+          <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-lg bg-elevBlack hover:bg-bearRed/20 text-slate-200 hover:text-bearRed border border-lineDark text-xs font-semibold transition">
+            Sign Out
+          </button>
+        `;
+      } else {
+        box.innerHTML = `
+          <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-lg bg-iceBlue hover:bg-iceSoft text-black font-bold text-xs sm:text-sm transition">
+            Sign In
+          </button>
+        `;
+      }
+    }
+
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      const modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setAuthMode(mode) {
+      currentAuthMode = mode;
+      const title = document.getElementById('auth-modal-title');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabSignup = document.getElementById('auth-tab-signup');
+
+      if (mode === 'signup') {
+        if (title) title.textContent = 'Create VENOM Account';
+        if (submitBtn) submitBtn.textContent = 'Create Account';
+        if (tabSignup) tabSignup.className = 'py-2 rounded-lg bg-iceBlue text-black';
+        if (tabLogin) tabLogin.className = 'py-2 rounded-lg text-slate-300';
+      } else {
+        if (title) title.textContent = 'Sign In to VENOM';
+        if (submitBtn) submitBtn.textContent = 'Sign In';
+        if (tabLogin) tabLogin.className = 'py-2 rounded-lg bg-iceBlue text-black';
+        if (tabSignup) tabSignup.className = 'py-2 rounded-lg text-slate-300';
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const emailInput = document.getElementById('auth-email');
+      const passInput = document.getElementById('auth-password');
+      const email = (emailInput?.value || '').trim().toLowerCase();
+      const password = passInput?.value || '';
+
+      if (!email || password.length < 6) {
+        showToast('Invalid Input', 'Enter a valid email and at least 6 characters password.', 'warning');
+        return;
+      }
+
+      if (supabaseClient) {
+        if (currentAuthMode === 'signup') {
+          const res = await safeSupa(() => supabaseClient.auth.signUp({ email, password }));
+          if (res && res.error) {
+            showToast('Sign Up Notice', res.error.message, 'warning');
+          }
+        } else {
+          const res = await safeSupa(() => supabaseClient.auth.signInWithPassword({ email, password }));
+          if (res && res.error) {
+            showToast('Sign In Notice', res.error.message, 'warning');
+          }
+        }
+      }
+
+      appState.isSignedIn = true;
+      appState.currentUserEmail = email;
+      appState.currentDeviceId = 'SES-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      // Check if user has an approved order
+      const approvedOrder = appState.orders.find(
+        (o) => o.email.toLowerCase() === email && o.status === 'approved'
+      );
+      if (approvedOrder) {
+        appState.subscriptionStatus = 'active';
+        appState.subscriptionPlan = approvedOrder.plan;
+        appState.daysRemaining = approvedOrder.days;
+      }
+
+      saveState();
+      renderAuthHeader();
+      updateSubscriptionUI();
+      closeAuthModal();
+      showToast(
+        currentAuthMode === 'signup' ? 'Account Created' : 'Signed In',
+        `Welcome ${email}`,
+        'success'
+      );
+    }
+
+    async function handleSignOut() {
+      await safeSupa(() => supabaseClient.auth.signOut());
+      appState.isSignedIn = false;
+      appState.currentUserEmail = 'Guest';
+      saveState();
+      renderAuthHeader();
+      if (appState.activeTab === 'admin') {
+        switchTab('landing');
+      }
+      showToast('Signed Out', 'Session closed.', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // PRICING, OFFERS & TELEGRAM SETTINGS
+    // -------------------------------------------------------------------------
+    function renderPricingAndOffers() {
+      const { weekly, monthly, lifetime } = appState.planPrices;
+      const partnerPrice = getPartnerLifetimePrice();
+      const discountLabel = appState.partnerOffer.discountLabel || '30% OFF';
+      const bannerLabel = appState.partnerOffer.bannerLabel || 'NEXT 500 MEMBERS ONLY';
+      const slotsLeft = Math.max(0, Math.min(500, Number(appState.partnerOffer.slotsLeft) || 0));
+      const isPartnerActive = Boolean(appState.partnerOffer.active);
+
+      const elW = document.getElementById('price-display-weekly');
+      const elM = document.getElementById('price-display-monthly');
+      const elL = document.getElementById('price-display-lifetime');
+      const btnW = document.getElementById('btn-select-weekly');
+      const btnM = document.getElementById('btn-select-monthly');
+      const btnL = document.getElementById('btn-select-lifetime');
+
+      if (elW) elW.textContent = `$${weekly}`;
+      if (elM) elM.textContent = `$${monthly}`;
+      if (elL) elL.textContent = `$${lifetime}`;
+      if (btnW) btnW.textContent = `Select Weekly ($${weekly})`;
+      if (btnM) btnM.textContent = `Select Monthly ($${monthly})`;
+      if (btnL) btnL.textContent = `Select Lifetime ($${lifetime})`;
+
+      const pBanner = document.getElementById('partner-offer-banner-label');
+      const pDisc = document.getElementById('partner-discount-badge');
+      const pSlots = document.getElementById('partner-slots-label');
+      const pHigh = document.getElementById('partner-offer-highlight');
+      const pStrike = document.getElementById('price-display-partner-strike');
+      const pPrice = document.getElementById('price-display-partner');
+      const pBtn = document.getElementById('btn-select-partner');
+
+      if (pBanner) pBanner.textContent = bannerLabel;
+      if (pDisc) pDisc.textContent = discountLabel;
+      if (pSlots) pSlots.textContent = `${slotsLeft} / 500 Slots Left`;
+      if (pHigh) pHigh.textContent = discountLabel.toLowerCase();
+      if (pStrike) pStrike.textContent = `$${lifetime}`;
+      if (pPrice) pPrice.textContent = `$${partnerPrice}`;
+
+      if (pBtn) {
+        if (!isPartnerActive || slotsLeft <= 0) {
+          pBtn.textContent = 'Offer Paused / Full';
+          pBtn.disabled = true;
+          pBtn.className = 'mt-3 w-full lg:w-auto px-6 py-3 rounded-xl bg-elevBlack text-slate-400 font-bold text-sm cursor-not-allowed';
+        } else {
+          pBtn.textContent = `Claim ${discountLabel} ($${partnerPrice})`;
+          pBtn.disabled = false;
+          pBtn.className = 'mt-3 w-full lg:w-auto px-6 py-3 rounded-xl bg-iceBlue hover:bg-iceSoft text-black font-bold text-sm transition';
+        }
+      }
+
+      // Update Telegram handle in footer
+      const cleanTg = (appState.telegramUsername || '@venomscales').trim();
+      const handleWithAt = cleanTg.startsWith('@') ? cleanTg : '@' + cleanTg;
+      const usernameOnly = handleWithAt.replace(/^@+/, '');
+      const tgLink = document.getElementById('footer-telegram-link');
+      if (tgLink) {
+        tgLink.textContent = handleWithAt;
+        tgLink.href = `https://t.me/${usernameOnly}`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CHECKOUT MODAL & ORDER SUBMISSION
+    // -------------------------------------------------------------------------
+    function openCheckout(plan, amount, daysLabel, isPartner) {
+      const daysMap = {
+        '7 Days': 7,
+        '30 Days': 30,
+        'Lifetime': 3650,
+        'Lifetime (Partner)': 3650
+      };
+      checkoutDraft = {
+        plan,
+        amount: Number(amount) || 49,
+        daysLabel,
+        daysNum: daysMap[daysLabel] || 30,
+        isPartner: Boolean(isPartner),
+        method: 'USDT TRC20'
+      };
+
+      const titleEl = document.getElementById('modal-plan-title');
+      const subEl = document.getElementById('modal-plan-subtitle');
+      const amtEl = document.getElementById('pay-exact-amount');
+      const partnerBox = document.getElementById('checkout-partner-box');
+      const emailInput = document.getElementById('checkout-email');
+
+      if (titleEl) titleEl.textContent = `${plan} ($${checkoutDraft.amount})`;
+      if (subEl) subEl.textContent = `Duration: ${daysLabel}`;
+      if (amtEl) amtEl.textContent = `Amount: $${checkoutDraft.amount.toFixed(2)}`;
+      if (partnerBox) partnerBox.classList.toggle('hidden', !checkoutDraft.isPartner);
+      if (emailInput && appState.isSignedIn) emailInput.value = appState.currentUserEmail;
+
+      selectPaymentMethod('USDT TRC20');
+      const modal = document.getElementById('checkout-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      checkoutDraft.method = method;
+      const btnUsdt = document.getElementById('method-btn-usdt');
+      const btnBin = document.getElementById('method-btn-binance');
+      const lbl = document.getElementById('pay-address-label');
+      const val = document.getElementById('pay-address-value');
+
+      if (method === 'Binance Pay') {
+        if (btnBin) btnBin.className = 'py-2 px-3 rounded-xl bg-iceBlue/15 text-iceBlue border border-iceBlue font-semibold text-xs';
+        if (btnUsdt) btnUsdt.className = 'py-2 px-3 rounded-xl bg-voidBlack text-slate-300 border border-lineDark font-semibold text-xs';
+        if (lbl) lbl.textContent = 'Binance Pay ID';
+        if (val) val.textContent = '553621214';
+      } else {
+        if (btnUsdt) btnUsdt.className = 'py-2 px-3 rounded-xl bg-iceBlue/15 text-iceBlue border border-iceBlue font-semibold text-xs';
+        if (btnBin) btnBin.className = 'py-2 px-3 rounded-xl bg-voidBlack text-slate-300 border border-lineDark font-semibold text-xs';
+        if (lbl) lbl.textContent = 'USDT TRC20 Address';
+        if (val) val.textContent = 'THzwf1WAczvdcAEHptHFhmstgpd7JWVh3Y';
+      }
+    }
+
+    function copyPaymentAddress() {
+      const val = document.getElementById('pay-address-value')?.textContent || '';
+      if (navigator.clipboard && val) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      showToast('Copied', `${checkoutDraft.method} details copied to clipboard.`, 'success');
+    }
+
+    async function submitPaymentVerification(event) {
+      event.preventDefault();
+      const email = (document.getElementById('checkout-email')?.value || '').trim().toLowerCase();
+      const telegram = (document.getElementById('checkout-telegram')?.value || '').trim();
+      const txid = (document.getElementById('checkout-txid')?.value || '').trim();
+      const traderId = (document.getElementById('checkout-trader-id')?.value || '').trim();
+      const partnerConfirm = Boolean(document.getElementById('checkout-partner-confirm')?.checked);
+
+      if (checkoutDraft.isPartner && (!traderId || !partnerConfirm)) {
+        showToast('Partner Verification Required', 'Enter your Quotex Trader ID and confirm deposit.', 'warning');
+        return;
+      }
+
+      const newOrder = {
+        id: 'ORD-' + Math.floor(100 + Math.random() * 900),
+        email,
+        telegram,
+        plan: checkoutDraft.plan,
+        amount: checkoutDraft.amount,
+        days: checkoutDraft.daysNum,
+        method: checkoutDraft.method,
+        txid,
+        isPartner: checkoutDraft.isPartner,
+        traderId,
+        status: 'pending'
+      };
+
+      appState.orders.unshift(newOrder);
+      saveState();
+      updateAdminBadges();
+      closeCheckoutModal();
+      event.target.reset();
+
+      await safeSupa(() =>
+        supabaseClient.from('orders').insert([
+          {
+            buyer_email: email,
+            telegram_handle: telegram,
+            plan_name: checkoutDraft.plan,
+            amount_usd: checkoutDraft.amount,
+            payment_method: checkoutDraft.method,
+            txid,
+            status: 'pending'
+          }
+        ])
+      );
+
+      showToast('Payment Submitted', `Order ${newOrder.id} is pending Admin verification.`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // SUBSCRIPTION STATUS & CHART / SIGNAL ENGINE
+    // -------------------------------------------------------------------------
+    function hasActiveBotAccess() {
+      return Boolean(appState.subscriptionStatus === 'active' || isAdminUser());
+    }
+
+    function updateSubscriptionUI() {
+      const pill = document.getElementById('sub-status-pill');
+      const planEl = document.getElementById('sub-plan-name');
+      const daysEl = document.getElementById('sub-days-left');
+      const navDot = document.getElementById('nav-sub-dot');
+      const gate = document.getElementById('subscription-gate-banner');
+      const gateDesc = document.getElementById('gate-description-text');
+      const terminalContent = document.getElementById('bot-terminal-content');
+
+      const active = hasActiveBotAccess();
+
+      if (pill) {
+        if (active) {
+          pill.textContent = isAdminUser() ? 'STATUS: ADMIN UNLOCKED' : 'STATUS: ACTIVE';
+          pill.className = 'px-3 py-1 rounded-full text-xs mono-num font-bold bg-bullGreen/15 text-bullGreen border border-bullGreen/40';
+        } else {
+          pill.textContent = 'STATUS: LOCKED';
+          pill.className = 'px-3 py-1 rounded-full text-xs mono-num font-bold bg-elevBlack text-slate-300 border border-lineDark';
+        }
+      }
+      if (planEl) planEl.textContent = isAdminUser() ? 'ADMIN LIFETIME' : appState.subscriptionPlan;
+      if (daysEl) daysEl.textContent = isAdminUser() ? '∞' : String(appState.daysRemaining);
+      if (navDot) {
+        navDot.className = active ? 'w-2 h-2 rounded-full bg-bullGreen' : 'w-2 h-2 rounded-full bg-slate-500';
+      }
+      if (gateDesc) {
+        gateDesc.textContent = 'First select your plan, then the admin will accept your request, and after that your bot will become active.';
+      }
+      if (gate) {
+        gate.classList.toggle('hidden', active);
+      }
+      if (terminalContent) {
+        terminalContent.classList.toggle('hidden', !active);
+      }
+    }
+
+    function renderTradingViewChart(tvSymbol) {
+      const container = document.getElementById('tradingview-widget-container');
+      if (!container) return;
+      const encoded = encodeURIComponent(tvSymbol);
+      container.innerHTML = `
+        <iframe
+          src="https://s.tradingview.com/widgetembed/?symbol=${encoded}&interval=1&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=000000&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&showpopupbutton=0&locale=en"
+          style="width:100%;height:100%;border:0;"
+          allowtransparency="true"
+          scrolling="no"
+          allowfullscreen>
+        </iframe>
+      `;
+    }
+
+    function ensureOtcSeries(pairName) {
+      if (otcCandlesMap[pairName]) return otcCandlesMap[pairName];
+      const base = OTC_BASE_PRICES[pairName] || 100.0;
+      const step = base * 0.0008;
+      const candles = [];
+      let prevClose = base;
+      for (let i = 0; i < 42; i++) {
+        const open = prevClose;
+        const delta = (Math.random() - 0.49) * step * 2.2;
+        const close = Number((open + delta).toFixed(base < 10 ? 4 : 2));
+        const high = Number((Math.max(open, close) + Math.random() * step).toFixed(base < 10 ? 4 : 2));
+        const low = Number((Math.min(open, close) - Math.random() * step).toFixed(base < 10 ? 4 : 2));
+        candles.push({ open, high, low, close });
+        prevClose = close;
+      }
+      otcCandlesMap[pairName] = candles;
+      return candles;
+    }
+
+    function drawOtcCanvas(pairName) {
+      const canvas = document.getElementById('otc-candles-canvas');
+      if (!canvas) return;
+      const candles = ensureOtcSeries(pairName);
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(300, Math.floor(rect.width || 640));
+      const height = Math.max(220, Math.floor(rect.height || 340));
+
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      candles.forEach((c) => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const pad = (maxP - minP) * 0.12 || 0.01;
+      minP -= pad;
+      maxP += pad;
+
+      // Grid lines
+      ctx.strokeStyle = '#141C28';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const y = (height / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const count = candles.length;
+      const slotW = (width - 24) / count;
+      const bodyW = Math.max(4, slotW * 0.62);
+
+      const priceToY = (p) => height - 16 - ((p - minP) / (maxP - minP)) * (height - 32);
+
+      candles.forEach((c, idx) => {
+        const xCenter = 12 + idx * slotW + slotW / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#22C55E' : '#EF4444';
+
+        const yHigh = priceToY(c.high);
+        const yLow = priceToY(c.low);
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xCenter, yHigh);
+        ctx.lineTo(xCenter, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const barH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(xCenter - bodyW / 2, top, bodyW, barH);
+      });
+
+      ctx.restore();
+
+      const last = candles[candles.length - 1];
+      const first = candles[0];
+      const pct = (((last.close - first.open) / first.open) * 100).toFixed(2);
+      const spotEl = document.getElementById('otc-live-spot');
+      const deltaEl = document.getElementById('otc-live-delta');
+      if (spotEl) spotEl.textContent = String(last.close);
+      if (deltaEl) {
+        const numPct = Number(pct);
+        deltaEl.textContent = `${numPct >= 0 ? '+' : ''}${pct}%`;
+        deltaEl.className = numPct >= 0 ? 'text-bullGreen font-bold' : 'text-bearRed font-bold';
+      }
+    }
+
+    function startOtcTicker(pairName) {
+      if (otcTickTimer) clearInterval(otcTickTimer);
+      drawOtcCanvas(pairName);
+      otcTickTimer = setInterval(() => {
+        const otcBox = document.getElementById('otc-custom-chart-box');
+        if (!otcBox || otcBox.classList.contains('hidden')) return;
+        const candles = ensureOtcSeries(pairName);
+        const last = candles[candles.length - 1];
+        const base = OTC_BASE_PRICES[pairName] || 100.0;
+        const step = base * 0.0005;
+        const delta = (Math.random() - 0.49) * step;
+        const decimals = base < 10 ? 4 : 2;
+        last.close = Number((last.close + delta).toFixed(decimals));
+        if (last.close > last.high) last.high = last.close;
+        if (last.close < last.low) last.low = last.close;
+
+        if (Math.random() < 0.22) {
+          candles.shift();
+          candles.push({
+            open: last.close,
+            high: last.close,
+            low: last.close,
+            close: last.close
+          });
+        }
+        drawOtcCanvas(pairName);
+      }, 1200);
+    }
+
+    function handleUnifiedPairChange() {
+      const sel = document.getElementById('signal-pair-select');
+      if (!sel) return;
+      const opt = sel.options[sel.selectedIndex];
+      const pairValue = opt.value;
+      const tvSymbol = opt.getAttribute('data-tv');
+      const isOtc = pairValue.includes('(OTC)');
+
+      const badge = document.getElementById('tv-active-pair-badge');
+      const feedStatus = document.getElementById('tv-feed-status-badge');
+      const tvBox = document.getElementById('tradingview-widget-container');
+      const otcBox = document.getElementById('otc-custom-chart-box');
+      const otcTitle = document.getElementById('otc-chart-pair-title');
+
+      if (badge) badge.textContent = isOtc ? pairValue : `${pairValue} (Live)`;
+
+      if (isOtc) {
+        if (tvBox) tvBox.classList.add('hidden');
+        if (otcBox) otcBox.classList.remove('hidden');
+        if (otcTitle) otcTitle.textContent = pairValue;
+        if (feedStatus) {
+          feedStatus.textContent = '● SYNTHETIC OTC STREAM';
+          feedStatus.className = 'text-xs mono-num text-iceBlue';
+        }
+        startOtcTicker(pairValue);
+      } else {
+        if (otcTickTimer) clearInterval(otcTickTimer);
+        if (otcBox) otcBox.classList.add('hidden');
+        if (tvBox) tvBox.classList.remove('hidden');
+        if (feedStatus) {
+          feedStatus.textContent = '● LIVE MARKET CHART';
+          feedStatus.className = 'text-xs mono-num text-bullGreen';
+        }
+        renderTradingViewChart(tvSymbol || 'FX:EURUSD');
+      }
+    }
+
+    function generateVenomSignal() {
+      const active = appState.subscriptionStatus === 'active' || isAdminUser();
+      if (!active) {
+        showToast('Subscription Locked', 'Activate a plan or approve your order in Admin first.', 'warning');
+        return;
+      }
+
+      const pair = document.getElementById('signal-pair-select')?.value || 'EUR/USD';
+      const expiry = document.getElementById('signal-expiry-select')?.value || 'M1 (60s)';
+      const isCall = Math.random() >= 0.48;
+      const direction = isCall ? 'CALL (UP)' : 'PUT (DOWN)';
+      const confidence = Math.floor(86 + Math.random() * 11) + '%';
+      const nowTime = new Date().toUTCString().split(' ')[4] + ' UTC';
+
+      const dirBadge = document.getElementById('signal-direction-badge');
+      const pairTitle = document.getElementById('signal-pair-title');
+      const metaLine = document.getElementById('signal-meta-line');
+      const timeBadge = document.getElementById('signal-timestamp-badge');
+
+      if (dirBadge) {
+        dirBadge.textContent = direction;
+        dirBadge.className = isCall
+          ? 'px-3 py-1 rounded-lg mono-num font-extrabold text-sm bg-bullGreen/20 text-bullGreen border border-bullGreen/50'
+          : 'px-3 py-1 rounded-lg mono-num font-extrabold text-sm bg-bearRed/20 text-bearRed border border-bearRed/50';
+      }
+      if (pairTitle) pairTitle.textContent = pair;
+      if (metaLine) metaLine.textContent = `Expiry: ${expiry} • Confidence: ${confidence}`;
+      if (timeBadge) timeBadge.textContent = nowTime;
+
+      appState.signalHistory.unshift({
+        time: nowTime,
+        pair,
+        direction,
+        isCall,
+        expiry,
+        confidence
+      });
+      if (appState.signalHistory.length > 15) appState.signalHistory.pop();
+      saveState();
+      renderSignalHistory();
+    }
+
+    function renderSignalHistory() {
+      const tbody = document.getElementById('user-signal-history-tbody');
+      if (!tbody) return;
+      if (!appState.signalHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-slate-500">No signals generated yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.signalHistory
+        .map(
+          (s) => `
+          <tr>
+            <td class="py-2.5 px-3 text-slate-400">${escapeHtml(s.time)}</td>
+            <td class="py-2.5 px-3 text-white font-semibold">${escapeHtml(s.pair)}</td>
+            <td class="py-2.5 px-3 font-bold ${s.isCall ? 'text-bullGreen' : 'text-bearRed'}">${escapeHtml(s.direction)}</td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(s.expiry)}</td>
+            <td class="py-2.5 px-3 text-iceBlue">${escapeHtml(s.confidence)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // RISK CALCULATOR & PNG SHEET EXPORT
+    // -------------------------------------------------------------------------
+    function getRiskStepsData() {
+      const balance = Math.max(10, Number(document.getElementById('risk-balance-input')?.value) || 500);
+      const riskPct = Math.max(0.5, Number(document.getElementById('risk-percent-input')?.value) || 2);
+      const stepsCount = Math.max(2, Math.min(4, Number(document.getElementById('risk-steps-select')?.value) || 3));
+      const mult = Math.max(1.2, Number(document.getElementById('risk-mult-input')?.value) || 2.1);
+
+      const baseStake = Number(((balance * riskPct) / 100).toFixed(2));
+      const rows = [];
+      let totalExposure = 0;
+
+      for (let i = 0; i < stepsCount; i++) {
+        const stake = Number((baseStake * Math.pow(mult, i)).toFixed(2));
+        totalExposure = Number((totalExposure + stake).toFixed(2));
+        rows.push({
+          step: i + 1,
+          stake,
+          cumulative: totalExposure
+        });
+      }
+      return { balance, riskPct, stepsCount, mult, rows, totalExposure };
+    }
+
+    function recalculateRiskSheet() {
+      const out = document.getElementById('risk-steps-output');
+      if (!out) return;
+      const { rows, totalExposure, balance } = getRiskStepsData();
+
+      out.innerHTML =
+        rows
+          .map(
+            (r) => `
+            <div class="flex items-center justify-between py-1 border-b border-lineDark/60 last:border-0">
+              <span class="text-slate-400">Step ${r.step}</span>
+              <span class="text-white font-bold">$${r.stake.toFixed(2)}</span>
+              <span class="text-slate-400">Sum: $${r.cumulative.toFixed(2)}</span>
+            </div>
+          `
+          )
+          .join('') +
+        `<div class="pt-1.5 flex items-center justify-between text-iceBlue font-bold">
+          <span>Max Cycle Risk</span>
+          <span>$${totalExposure.toFixed(2)} (${((totalExposure / balance) * 100).toFixed(1)}%)</span>
+        </div>`;
+    }
+
+    function exportRiskSheetPng() {
+      const data = getRiskStepsData();
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#1A2433';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText('VENOM — RISK MANAGEMENT SHEET', 44, 66);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '15px monospace';
+      ctx.fillText(
+        `Balance: $${data.balance.toFixed(2)}  |  Base Risk: ${data.riskPct}%  |  Multiplier: ${data.mult}x`,
+        44,
+        102
+      );
+
+      let y = 154;
+      data.rows.forEach((r) => {
+        ctx.fillStyle = '#070A0F';
+        ctx.fillRect(44, y - 26, canvas.width - 88, 42);
+        ctx.strokeStyle = '#1A2433';
+        ctx.strokeRect(44, y - 26, canvas.width - 88, 42);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText(`STEP ${r.step}`, 64, y);
+        ctx.fillStyle = '#22C55E';
+        ctx.fillText(`Stake: $${r.stake.toFixed(2)}`, 250, y);
+        ctx.fillStyle = '#7DD3FC';
+        ctx.fillText(`Cumulative: $${r.cumulative.toFixed(2)}`, 460, y);
+        y += 56;
+      });
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '13px monospace';
+      ctx.fillText(`Generated by VENOM Terminal • Telegram: ${appState.telegramUsername}`, 44, canvas.height - 38);
+
+      const link = document.createElement('a');
+      link.download = `VENOM_Risk_Sheet_${data.balance}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG Exported', 'Risk Management Sheet downloaded.', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // ADMIN PANEL LOGIC
+    // -------------------------------------------------------------------------
+    function updateAdminBadges() {
+      const pendingCount = appState.orders.filter((o) => o.status === 'pending').length;
+      const approvedOrders = appState.orders.filter((o) => o.status === 'approved');
+      const revenue = approvedOrders.reduce((acc, o) => acc + (Number(o.amount) || 0), 0);
+      const slotsLeft = Math.max(0, Math.min(500, Number(appState.partnerOffer.slotsLeft) || 0));
+
+      const navBadge = document.getElementById('nav-pending-badge');
+      const kpiPending = document.getElementById('admin-kpi-pending');
+      const kpiRev = document.getElementById('admin-kpi-revenue');
+      const kpiSubs = document.getElementById('admin-kpi-subs');
+      const kpiSlots = document.getElementById('admin-kpi-slots');
+
+      if (navBadge) navBadge.textContent = String(pendingCount);
+      if (kpiPending) kpiPending.textContent = String(pendingCount);
+      if (kpiRev) kpiRev.textContent = `$${revenue}`;
+      if (kpiSubs) kpiSubs.textContent = String(approvedOrders.length);
+      if (kpiSlots) kpiSlots.textContent = `${slotsLeft} / 500`;
+    }
+
+    function renderAdminView() {
+      updateAdminBadges();
+
+      const tbody = document.getElementById('admin-approvals-tbody');
+      if (tbody) {
+        if (!appState.orders.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-5 px-3 text-center text-slate-500">No orders in queue.</td></tr>`;
+        } else {
+          tbody.innerHTML = appState.orders
+            .map((o) => {
+              const statusColor =
+                o.status === 'approved'
+                  ? 'text-bullGreen'
+                  : o.status === 'rejected'
+                  ? 'text-bearRed'
+                  : 'text-iceBlue';
+              const proofText = o.isPartner
+                ? `TX: ${o.txid} | QxID: ${o.traderId}`
+                : `TX: ${o.txid}`;
+              return `
+                <tr>
+                  <td class="py-3 px-3 text-white font-bold">${escapeHtml(o.id)}</td>
+                  <td class="py-3 px-3">
+                    <div class="text-white">${escapeHtml(o.email)}</div>
+                    <div class="text-xs text-slate-400">${escapeHtml(o.telegram)}</div>
+                  </td>
+                  <td class="py-3 px-3">
+                    <div class="text-white">${escapeHtml(o.plan)}</div>
+                    <div class="text-xs text-iceBlue">$${o.amount} (${escapeHtml(o.method)})</div>
+                  </td>
+                  <td class="py-3 px-3 text-xs text-slate-300 max-w-[200px] truncate">${escapeHtml(proofText)}</td>
+                  <td class="py-3 px-3 font-bold uppercase ${statusColor}">${escapeHtml(o.status)}</td>
+                  <td class="py-3 px-3 text-right space-x-1.5">
+                    <button onclick="approveOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-bullGreen/20 hover:bg-bullGreen text-bullGreen hover:text-black font-bold text-xs transition">
+                      Approve
+                    </button>
+                    <button onclick="rejectOrder('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-bearRed/20 hover:bg-bearRed text-bearRed hover:text-white font-bold text-xs transition">
+                      Reject
+                    </button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      // Populate Admin inputs
+      const inW = document.getElementById('admin-price-weekly');
+      const inM = document.getElementById('admin-price-monthly');
+      const inL = document.getElementById('admin-price-lifetime');
+      const inP = document.getElementById('admin-partner-price');
+      const inDisc = document.getElementById('admin-partner-discount-label');
+      const inSlots = document.getElementById('admin-partner-slots');
+      const inAct = document.getElementById('admin-partner-active');
+      const inBan = document.getElementById('admin-partner-banner');
+      const inTg = document.getElementById('admin-telegram-username');
+      const calcBadge = document.getElementById('admin-partner-calc-badge');
+      const statusPill = document.getElementById('admin-partner-status-pill');
+
+      if (inW) inW.value = appState.planPrices.weekly;
+      if (inM) inM.value = appState.planPrices.monthly;
+      if (inL) inL.value = appState.planPrices.lifetime;
+      if (inP) inP.value = getPartnerLifetimePrice();
+      if (inDisc) inDisc.value = appState.partnerOffer.discountLabel;
+      if (inSlots) inSlots.value = appState.partnerOffer.slotsLeft;
+      if (inAct) inAct.value = appState.partnerOffer.active ? 'true' : 'false';
+      if (inBan) inBan.value = appState.partnerOffer.bannerLabel;
+      if (inTg) inTg.value = appState.telegramUsername;
+
+      if (calcBadge) {
+        calcBadge.textContent = `Partner (${appState.partnerOffer.discountLabel}) = $${getPartnerLifetimePrice()}`;
+      }
+      if (statusPill) {
+        statusPill.textContent = appState.partnerOffer.active ? 'OFFER ACTIVE' : 'OFFER PAUSED';
+        statusPill.className = appState.partnerOffer.active
+          ? 'text-xs mono-num text-bullGreen bg-bullGreen/10 px-2.5 py-1 rounded'
+          : 'text-xs mono-num text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded';
+      }
+    }
+
+    function approveOrder(orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const wasApproved = order.status === 'approved';
+      order.status = 'approved';
+
+      if (order.isPartner && !wasApproved && appState.partnerOffer.slotsLeft > 0) {
+        appState.partnerOffer.slotsLeft -= 1;
+      }
+
+      appState.subscriptionStatus = 'active';
+      appState.subscriptionPlan = order.plan;
+      appState.daysRemaining = order.days;
+
+      saveState();
+      updateSubscriptionUI();
+      renderPricingAndOffers();
+      renderAdminView();
+      showToast('Order Approved', `${order.id} approved and terminal unlocked.`, 'success');
+    }
+
+    function rejectOrder(orderId) {
+      const order = appState.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = 'rejected';
+      saveState();
+      renderAdminView();
+      showToast('Order Rejected', `${order.id} marked as rejected.`, 'warning');
+    }
+
+    function saveAdminPlanPrices(event) {
+      event.preventDefault();
+      appState.planPrices.weekly = Math.max(1, Number(document.getElementById('admin-price-weekly')?.value) || 19);
+      appState.planPrices.monthly = Math.max(1, Number(document.getElementById('admin-price-monthly')?.value) || 49);
+      appState.planPrices.lifetime = Math.max(1, Number(document.getElementById('admin-price-lifetime')?.value) || 129);
+      saveState();
+      renderPricingAndOffers();
+      renderAdminView();
+      showToast('Prices Saved', 'Standard plan prices updated across the site.', 'success');
+    }
+
+    function onAdminPartnerPriceInput() {
+      const val = Math.max(1, Number(document.getElementById('admin-partner-price')?.value) || 90);
+      const calcBadge = document.getElementById('admin-partner-calc-badge');
+      if (calcBadge) calcBadge.textContent = `Partner (${appState.partnerOffer.discountLabel}) = $${val}`;
+    }
+
+    function onAdminPartnerDiscountLabelInput() {
+      const lbl = (document.getElementById('admin-partner-discount-label')?.value || '30% OFF').trim();
+      const val = Math.max(1, Number(document.getElementById('admin-partner-price')?.value) || getPartnerLifetimePrice());
+      const calcBadge = document.getElementById('admin-partner-calc-badge');
+      if (calcBadge) calcBadge.textContent = `Partner (${lbl}) = $${val}`;
+    }
+
+    function saveAdminPartnerOffer(event) {
+      event.preventDefault();
+      const customPrice = Math.max(1, Number(document.getElementById('admin-partner-price')?.value) || 90);
+      const discLabel = (document.getElementById('admin-partner-discount-label')?.value || '30% OFF').trim();
+      const slots = Math.max(0, Math.min(500, Number(document.getElementById('admin-partner-slots')?.value) || 0));
+      const isActive = document.getElementById('admin-partner-active')?.value === 'true';
+      const banner = (document.getElementById('admin-partner-banner')?.value || 'NEXT 500 MEMBERS ONLY').trim();
+
+      appState.partnerOffer.price = customPrice;
+      appState.partnerOffer.customPriceEnabled = true;
+      appState.partnerOffer.discountLabel = discLabel;
+      appState.partnerOffer.slotsLeft = slots;
+      appState.partnerOffer.active = isActive;
+      appState.partnerOffer.bannerLabel = banner;
+
+      saveState();
+      renderPricingAndOffers();
+      renderAdminView();
+      showToast('Partner Offer Updated', '30% Partner offer settings saved.', 'success');
+    }
+
+    function resetPartnerPriceTo30Percent() {
+      appState.partnerOffer.customPriceEnabled = false;
+      appState.partnerOffer.price = Math.max(1, Math.round(appState.planPrices.lifetime * 0.7));
+      appState.partnerOffer.discountLabel = '30% OFF';
+      saveState();
+      renderPricingAndOffers();
+      renderAdminView();
+      showToast('Reset to 30% Off', `Partner price set to $${getPartnerLifetimePrice()}.`, 'info');
+    }
+
+    function saveAdminTelegramUsername(event) {
+      event.preventDefault();
+      const raw = (document.getElementById('admin-telegram-username')?.value || '@venomscales').trim();
+      appState.telegramUsername = raw.startsWith('@') ? raw : '@' + raw;
+      saveState();
+      renderPricingAndOffers();
+      showToast('Telegram Updated', `Support handle set to ${appState.telegramUsername}`, 'success');
+    }
+
+    function resetDemoState() {
+      const keepEmail = appState.currentUserEmail;
+      const keepSignedIn = appState.isSignedIn;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.isSignedIn = keepSignedIn;
+      appState.currentUserEmail = keepEmail;
+      saveState();
+      renderAuthHeader();
+      renderPricingAndOffers();
+      updateSubscriptionUI();
+      renderAdminView();
+      showToast('Demo Reset', 'All settings and orders restored to defaults.', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // UTC CLOCK & INITIALIZATION
+    // -------------------------------------------------------------------------
+    function startUtcClock() {
+      const tick = () => {
+        const el = document.getElementById('live-utc-clock');
+        if (el) {
+          el.textContent = new Date().toUTCString().split(' ')[4];
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initSupabase();
+      renderAuthHeader();
+      renderPricingAndOffers();
+      updateSubscriptionUI();
+      updateAdminBadges();
+      renderSignalHistory();
+      recalculateRiskSheet();
+      startUtcClock();
+      switchTab(appState.activeTab || 'landing');
+    });
+  </script>
+</body>
+</html>
